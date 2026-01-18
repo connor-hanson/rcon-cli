@@ -155,3 +155,13 @@ MIT License, see [LICENSE](LICENSE)
 
 ## Stargazers over time
 [![Stargazers over time](https://starchart.cc/gorcon/rcon-cli.svg?variant=adaptive)](https://starchart.cc/gorcon/rcon-cli)
+
+## Troubleshooting
+
+1. 
+    **Error:**
+    ```
+    error getting credentials - err: exec: "docker-credential-desktop": executable file not found in $PATH, out: ``
+    ```
+    **Resolution:**
+    Find your local docker configuration file (eg: `~/.docker/config.json`) and delete the line `credsStore`
