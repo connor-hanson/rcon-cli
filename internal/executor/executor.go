@@ -1,7 +1,6 @@
 package executor
 
 import (
-	"bufio"
 	"errors"
 	"flag"
 	"fmt"
@@ -16,6 +15,7 @@ import (
 	"github.com/gorcon/telnet"
 	"github.com/gorcon/websocket"
 	"github.com/urfave/cli/v2"
+	"github.com/chzyer/readline"
 )
 
 // CommandQuit is the command for exit from Interactive mode.
@@ -211,20 +211,28 @@ func (executor *Executor) Interactive(r io.Reader, w io.Writer, ses *config.Sess
 
 		_, _ = fmt.Fprintf(w, "Waiting commands for %s (or type %s to exit)\n> ", ses.Address, CommandQuit)
 
-		scanner := bufio.NewScanner(r)
-		for scanner.Scan() {
-			command := scanner.Text()
-			if command != "" {
-				if command == CommandQuit {
-					break
-				}
+		rl, _ := readline.New(">")
+		defer rl.Close()
 
-				if err := executor.Execute(w, ses, command); err != nil {
-					return err
-				}
+		for {
+			line, err := rl.Readline()
+
+			// chyzer/readline treats io close as EOF
+			// We must swallow the error
+			if err != nil {
+				if err == io.EOF { break }
+	
+				fmt.Printf("Error parsing line: %v\n", err)
+				return err
 			}
 
-			_, _ = fmt.Fprint(w, "> ")
+			if line == CommandQuit {
+				break
+			}
+
+			if err := executor.Execute(w, ses, line); err != nil {
+				return err
+			}
 		}
 	default:
 		_, _ = fmt.Fprintf(w, "Unsupported protocol type (%q). Allowed %q, %q and %q protocols\n",

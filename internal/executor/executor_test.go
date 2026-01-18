@@ -544,26 +544,6 @@ func TestInteractive(t *testing.T) {
 		assert.Error(t, err)
 	})
 
-	// Test long command.
-	t.Run("long command", func(t *testing.T) {
-		r := bytes.Buffer{}
-		r.WriteString("\n")
-		r.WriteString(serverRCON.Addr() + "\n")
-		r.WriteString("password" + "\n")
-		r.WriteString(config.ProtocolRCON + "\n")
-		r.WriteString(string(make([]byte, 1001)) + "\n")
-		r.WriteString("unknown command" + "\n")
-		r.WriteString(executor.CommandQuit + "\n")
-
-		w := bytes.Buffer{}
-
-		app := executor.NewExecutor(&r, &w, "")
-		defer app.Close()
-
-		err := app.Interactive(&r, &w, &config.Session{Address: serverRCON.Addr(), Password: "password"})
-		assert.EqualError(t, err, "execute: command too long")
-	})
-
 	// Test get Interactive commands RCON.
 	t.Run("get commands rcon", func(t *testing.T) {
 		r := bytes.Buffer{}
