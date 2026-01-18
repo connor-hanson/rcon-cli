@@ -1,5 +1,8 @@
 name: build
 
+permissions:
+  contents: write
+
 on:
   push:
     tags:
@@ -53,8 +56,25 @@ jobs:
     - name: Build
       run: go build -v ./cmd/gorcon
 
+    - name: Build macOS release binaries (homebrew)
+      if: startsWith(github.ref, 'refs/tags/')
+      run: |
+        mkdir -p dist
+        GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags "-s -w" -o dist/rcon-darwin-arm64 ./cmd/gorcon
+        GOOS=darwin GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o dist/rcon-darwin-amd64 ./cmd/gorcon
+
+    - name: Upload GitHub Release assets
+      if: startsWith(github.ref, 'refs/tags/')
+      uses: softprops/action-gh-release@v2
+      with:
+        files: dist/*
+
   docker-release:
     name: Docker Release
+
+    # Only publish new docker release on mainline pushes
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -76,7 +96,7 @@ jobs:
         uses: docker/build-push-action@v4
         with:
           context: .
-          file: build/docker/Dockerfile
+          file: Dockerfile
           push: true
           platforms: linux/amd64,linux/arm64/v8
           build-args: |

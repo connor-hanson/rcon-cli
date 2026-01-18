@@ -34,6 +34,12 @@ See [Changelog](CHANGELOG.md) for release details
 docker pull outdead/rcon
 ```
 
+### MacOS
+```bash
+brew tap gorcon/rcon-cli
+brew install rcon-cli
+```
+
 ## Usage
 ```text
 USAGE:
